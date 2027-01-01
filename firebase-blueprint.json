@@ -1,0 +1,269 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated StockPilot user profile with RBAC permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "staff"] },
+        "canRecordTransactions": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "department": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "canRecordTransactions", "isActive", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Inventory product category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "isSampleData": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "isSampleData", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Vendor or material supplier record.",
+      "type": "object",
+      "properties": {
+        "supplierCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 400 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "isSampleData": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierCode", "name", "isSampleData", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Tracked inventory product or raw material.",
+      "type": "object",
+      "properties": {
+        "productCode": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-/\\.]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 800 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "currentStock": { "type": "number" },
+        "minStockLevel": { "type": "number" },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 160 },
+        "standardizedFrom": { "type": "string", "maxLength": 160 },
+        "isSampleData": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productCode", "name", "category", "unit", "purchasePrice", "sellingPrice", "currentStock", "minStockLevel", "isSampleData", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ProductCodeLock": {
+      "title": "ProductCodeLock",
+      "description": "Uniqueness lock document enforcing zero duplicate product SKUs.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productCode": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productCode", "createdBy", "createdAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Multi-item purchase record linked to a supplier.",
+      "type": "object",
+      "properties": {
+        "purchaseNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "supplierId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "supplierName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "purchaseDate": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "items": { "type": "array", "description": "Up to 50 purchase line items" },
+        "subtotal": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "pendingAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["paid", "partial", "pending"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "stockApplied": { "type": "boolean" },
+        "isSampleData": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["purchaseNumber", "supplierId", "supplierName", "purchaseDate", "items", "subtotal", "totalAmount", "paidAmount", "pendingAmount", "paymentStatus", "stockApplied", "isSampleData", "createdBy", "createdByName", "createdAt", "updatedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Multi-item sales record for a customer.",
+      "type": "object",
+      "properties": {
+        "saleNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "saleDate": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "items": { "type": "array", "description": "Up to 50 sale line items" },
+        "subtotal": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "pendingAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["paid", "partial", "pending"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "stockApplied": { "type": "boolean" },
+        "isSampleData": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleNumber", "customerName", "saleDate", "items", "subtotal", "totalAmount", "paidAmount", "pendingAmount", "paymentStatus", "stockApplied", "isSampleData", "createdBy", "createdByName", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable stock movement audit log entry.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "productCode": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "movementType": { "type": "string", "enum": ["stock_in", "stock_out", "adjustment", "purchase", "sale", "initial"] },
+        "quantity": { "type": "number" },
+        "previousStock": { "type": "number" },
+        "updatedStock": { "type": "number" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "referenceType": { "type": "string", "maxLength": 40 },
+        "isSampleData": { "type": "boolean" },
+        "performedBy": { "type": "string", "maxLength": 128 },
+        "performedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "productCode", "movementType", "quantity", "previousStock", "updatedStock", "reason", "isSampleData", "performedBy", "performedByName", "createdAt"]
+    },
+    "StandardizationSuggestion": {
+      "title": "StandardizationSuggestion",
+      "description": "AI-assisted material name standardization suggestion awaiting admin review.",
+      "type": "object",
+      "properties": {
+        "originalProductId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "originalName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "matchedProductId": { "type": "string", "maxLength": 128 },
+        "matchedProductName": { "type": "string", "maxLength": 160 },
+        "suggestedStandardName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "suggestedCategory": { "type": "string", "maxLength": 80 },
+        "suggestedUnit": { "type": "string", "maxLength": 40 },
+        "matchingReason": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "confidenceLevel": { "type": "string", "enum": ["high", "medium", "low"] },
+        "possibleDuplicate": { "type": "boolean" },
+        "reviewRecommendation": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewedByName": { "type": "string", "maxLength": 120 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["originalProductId", "originalName", "suggestedStandardName", "matchingReason", "confidenceLevel", "possibleDuplicate", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System or low-stock alert notification.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["low_stock", "critical_stock", "standardization", "system"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "isSampleData": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "message", "isRead", "isSampleData", "createdBy", "createdAt"]
+    },
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Global business profile and formatting preferences.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 400 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 10 },
+        "currencySymbol": { "type": "string", "minLength": 1, "maxLength": 6 },
+        "dateFormat": { "type": "string", "enum": ["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"] },
+        "sampleDataLoaded": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "currency", "currencySymbol", "dateFormat", "sampleDataLoaded", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and RBAC roles."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Product and material categories."
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Supplier records."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Master inventory products and stock quantities."
+    },
+    "/productCodes/{codeSlug}": {
+      "schema": { "$ref": "#/entities/ProductCodeLock" },
+      "description": "Atomic SKU uniqueness index."
+    },
+    "/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/Purchase" },
+      "description": "Purchase orders with embedded line items (max 50)."
+    },
+    "/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Sales records with embedded line items (max 50)."
+    },
+    "/stockMovements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Immutable stock movement ledger."
+    },
+    "/standardizationSuggestions/{suggestionId}": {
+      "schema": { "$ref": "#/entities/StandardizationSuggestion" },
+      "description": "AI material standardization suggestions awaiting admin review."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Low-stock and standardization notifications."
+    },
+    "/businessSettings/{settingsId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Organization configuration document."
+    }
+  }
+}
